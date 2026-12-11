@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hostfacts-rpm record",
+  "description": "What hostfacts-rpm decides of the record it prints: kind, kind_version, producer and data. The rest of the record is the form of record.schema.json of facts-record (https://github.com/zinrai/facts-record); a record is checked against both. producer_version is the release version such as 1.2.3, or dev for a build that is not a release.",
+  "properties": {
+    "kind": { "const": "rpm" },
+    "kind_version": { "const": 1 },
+    "producer": { "const": "hostfacts-rpm" },
+    "data": { "$ref": "#/$defs/rpm" }
+  },
+  "$defs": {
+    "rpm": {
+      "type": "object",
+      "required": ["packages"],
+      "additionalProperties": false,
+      "properties": {
+        "packages": {
+          "description": "One entry per package rpm -qa reports, every one installed, sorted by name, then architecture, epoch, version and release.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/package" }
+        }
+      }
+    },
+    "package": {
+      "description": "What rpm reports for one package, each value as it reports it. A property rpm reports no value of, which it writes as (none), is left out.",
+      "type": "object",
+      "required": ["name", "version", "release"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "%{NAME}.", "type": "string", "minLength": 1 },
+        "epoch": { "description": "%{EPOCH}, e.g. 1; left out when the package has none.", "type": "string" },
+        "version": { "description": "%{VERSION}.", "type": "string", "minLength": 1 },
+        "release": { "description": "%{RELEASE}, e.g. 6.el9_5.1.", "type": "string", "minLength": 1 },
+        "architecture": { "description": "%{ARCH}, e.g. x86_64 or noarch; left out for gpg-pubkey.", "type": "string" },
+        "source_rpm": { "description": "%{SOURCERPM}: the file name of the source package, e.g. openssl-3.2.2-6.el9_5.1.src.rpm; left out for gpg-pubkey.", "type": "string" },
+        "modularity_label": { "description": "%{MODULARITYLABEL}: name:stream:version:context of the module stream the package came from; left out for a package from no module.", "type": "string" }
+      }
+    }
+  }
+}
